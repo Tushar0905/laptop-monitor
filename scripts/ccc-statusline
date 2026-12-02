@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Opt-in Claude Code status line capture for Laptop Monitor (stdlib only, no network).
+
+Reads the status line JSON on stdin, appends ONLY {captured_at_ms, session_id, model_id, rate_limits,
+cost.total_cost_usd} to <data>/statusline/YYYY-MM-DD.jsonl (dir 0700, file 0600) and prints a short status line.
+Set CCC_STATUSLINE_CHAIN="cmd" to also run (and print the output of) your existing status line command.
+Always exits 0.
+"""
+import json, os, sys, time
+
+
+def data_root():
+    """Same per-OS data dir as the Laptop Monitor backend (ccc.paths.data_dir); CCC_DATA_DIR overrides."""
+    if os.environ.get("CCC_DATA_DIR"): return os.environ["CCC_DATA_DIR"]
+    home = os.path.expanduser("~")
+    if sys.platform.startswith("win"):
+        return os.path.join(os.environ.get("APPDATA") or os.path.join(home, "AppData", "Roaming"), "Laptop Monitor")
+    if sys.platform == "darwin":
+        return os.path.join(home, "Library", "Application Support", "Laptop Monitor")
+    return os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.join(home, ".local", "share"), "laptop-monitor")
+
+
+def main():
+    raw = sys.stdin.read()
+    out = ""
+    try:
+        d = json.loads(raw)
+        rl = d.get("rate_limits") if isinstance(d, dict) else None
+        if isinstance(rl, dict) and rl:
+            now = time.time()
+            rec = {"captured_at_ms": int(now * 1000),
+                   "session_id": d.get("session_id"),
+                   "model_id": (d.get("model") or {}).get("id") if isinstance(d.get("model"), dict) else d.get("model"),
+                   "rate_limits": {},
+                   "cost": {"total_cost_usd": (d.get("cost") or {}).get("total_cost_usd") if isinstance(d.get("cost"), dict) else None}}
+            for w in ("five_hour", "seven_day", "spend_limit"):
+                v = rl.get(w)
+                if isinstance(v, dict):
+                    rec["rate_limits"][w] = {k: v.get(k) for k in ("used_percentage", "resets_at", "used_usd", "limit_usd", "period") if k in v}
+            root = data_root()
+            sdir = os.path.join(root, "statusline")
+            os.makedirs(sdir, mode=0o700, exist_ok=True)
+            fd = os.open(os.path.join(sdir, time.strftime("%Y-%m-%d", time.localtime(now)) + ".jsonl"),
+                         os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+            try:
+                os.write(fd, (json.dumps(rec, separators=(",", ":")) + "\n").encode())
+            finally:
+                os.close(fd)
+            parts = []
+            for w, lab in (("five_hour", "5h"), ("seven_day", "7d")):
+                p = rec["rate_limits"].get(w, {}).get("used_percentage")
+                if isinstance(p, (int, float)): parts.append(f"{lab} {p:.0f}%")
+            out = " · ".join(parts)
+    except Exception:
+        pass
+    chain = os.environ.get("CCC_STATUSLINE_CHAIN")
+    if chain:
+        try:
+            import shlex, subprocess
+            r = subprocess.run(shlex.split(chain), input=raw, capture_output=True, text=True, timeout=5)
+            if r.stdout.strip(): out = r.stdout.rstrip("\n")
+        except Exception:
+            pass
+    sys.stdout.write(out + "\n")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        pass
+    sys.exit(0)

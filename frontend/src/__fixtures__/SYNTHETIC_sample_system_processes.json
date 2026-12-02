@@ -1,0 +1,100 @@
+{
+ "ts": 1795374601946,
+ "total": 369,
+ "matched": 369,
+ "processes": [
+  {
+   "pid": 2442309,
+   "ppid": 2442271,
+   "name": "java",
+   "user": "user",
+   "status": "sleeping",
+   "cpu": 142.3,
+   "cpu_norm": 11.86,
+   "rss": 2722922496,
+   "mem_pct": 16.4,
+   "threads": 164,
+   "started": 1795374222180,
+   "running_s": 379,
+   "command": "java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=jav\u2026",
+   "category": "gradle",
+   "category_label": "Gradle",
+   "claude_session": null,
+   "io_read_bps": 0.0,
+   "io_write_bps": 0.0,
+   "gpu_mem": null
+  },
+  {
+   "pid": 2447851,
+   "ppid": 975,
+   "name": "python3",
+   "user": "user",
+   "status": "sleeping",
+   "cpu": 16.0,
+   "cpu_norm": 1.33,
+   "rss": 81186816,
+   "mem_pct": 0.49,
+   "threads": 12,
+   "started": 1795374586810,
+   "running_s": 15,
+   "command": "python3 -m ccc.cli serve",
+   "category": "python",
+   "category_label": "Python",
+   "claude_session": null,
+   "io_read_bps": 137900.2557691802,
+   "io_write_bps": 39595.12294362599,
+   "gpu_mem": null
+  },
+  {
+   "pid": 2425916,
+   "ppid": 1,
+   "name": "qemu-system-x86_64-headless",
+   "user": "user",
+   "status": "sleeping",
+   "cpu": 8.0,
+   "cpu_norm": 0.67,
+   "rss": 3416395776,
+   "mem_pct": 20.58,
+   "threads": 137,
+   "started": 1795373521460,
+   "running_s": 1080,
+   "command": "qemu-system-x86_64-headless -avd rf34 -no-window -no-audio -no-boot-anim -no-snapshot -gpu guest -memory 1536 -cores 2 -port 5580",
+   "category": "emulator",
+   "category_label": "Android emulator",
+   "claude_session": null,
+   "io_read_bps": 0.0,
+   "io_write_bps": 0.0,
+   "gpu_mem": null
+  }
+ ],
+ "categories": [
+  {
+   "category": "gradle",
+   "label": "Gradle",
+   "count": 2,
+   "cpu": 142.60000000000002,
+   "rss": 2839072768
+  },
+  {
+   "category": "claude",
+   "label": "Claude Code",
+   "count": 5,
+   "cpu": 16.3,
+   "rss": 1911107584
+  },
+  {
+   "category": "python",
+   "label": "Python",
+   "count": 2,
+   "cpu": 16.0,
+   "rss": 97865728
+  }
+ ],
+ "notes": {
+  "cpu": "CPU % is per core (100% = one full core), like top. cpu_norm divides by thread count.",
+  "io": "Per-process disk I/O is only readable for your own processes (others need root).",
+  "gpu": "Per-process GPU memory needs a working NVIDIA driver.",
+  "command": "Command lines are redacted (tokens, passwords, keys, URL credentials, long opaque strings)."
+ },
+ "_comment": "SYNTHETIC/sample fixture trimmed from a real API response; for tests only, never bundled"
+}

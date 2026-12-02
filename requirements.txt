@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+psutil
+httpx
+watchdog
+segno

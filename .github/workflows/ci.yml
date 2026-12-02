@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: backend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Backend tests
+        run: python -m pytest -q
+
+      # Smoke test: start the real server (127.0.0.1:8765) with throw-away config/data dirs and hit it locally.
+      - name: Smoke test (Linux / macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -eu
+          tmp="$(mktemp -d)"
+          export CCC_CONFIG_DIR="$tmp/config" CCC_DATA_DIR="$tmp/data" PYTHONPATH="$PWD/backend"
+          mkdir -p "$CCC_CONFIG_DIR" "$CCC_DATA_DIR"
+          python -m ccc.cli serve > "$tmp/server.log" 2>&1 &
+          pid=$!
+          ok=0
+          for _ in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8765/api/health > "$tmp/health.json"; then ok=1; break; fi
+            sleep 1
+          done
+          if [ "$ok" != 1 ]; then cat "$tmp/server.log"; kill "$pid" || true; exit 1; fi
+          cat "$tmp/health.json"; echo
+          curl -fsS http://127.0.0.1:8765/api/mobile | head -c 300; echo
+          kill "$pid"
+          wait "$pid" || true
+
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tmp = Join-Path $env:RUNNER_TEMP 'lm-smoke'
+          New-Item -ItemType Directory -Force -Path "$tmp\config", "$tmp\data" | Out-Null
+          $env:CCC_CONFIG_DIR = "$tmp\config"; $env:CCC_DATA_DIR = "$tmp\data"; $env:PYTHONPATH = "$PWD\backend"
+          $p = Start-Process -FilePath python -ArgumentList '-m', 'ccc.cli', 'serve' -PassThru -NoNewWindow `
+               -RedirectStandardOutput "$tmp\out.log" -RedirectStandardError "$tmp\err.log"
+          try {
+            $ok = $false
+            foreach ($i in 1..40) {
+              try { $h = Invoke-WebRequest -UseBasicParsing -Uri http://127.0.0.1:8765/api/health; $ok = $true; break } catch { Start-Sleep -Seconds 1 }
+            }
+            if (-not $ok) { Get-Content "$tmp\err.log" -ErrorAction SilentlyContinue; throw 'server did not answer /api/health' }
+            $h.Content
+            $m = (Invoke-WebRequest -UseBasicParsing -Uri http://127.0.0.1:8765/api/mobile).Content
+            $m.Substring(0, [Math]::Min(300, $m.Length))
+          } finally {
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          }
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check and build
+        run: npm run build
+      - name: Unit tests (vitest)
+        run: npm test
+
+  installers:
+    name: installer syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n install/install.sh
+      - run: shellcheck install/install.sh ccc scripts/*.sh
+      - name: Parse install.ps1
+        shell: pwsh
+        run: |
+          $errs = $null; $tokens = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD/install/install.ps1", [ref]$tokens, [ref]$errs)
+          if ($errs) { $errs | ForEach-Object { $_.ToString() }; exit 1 }
+
+  # Android JVM tests are intentionally not run here: the Android toolchain used to build the app is not public.

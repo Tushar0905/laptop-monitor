@@ -1,0 +1,223 @@
+{
+ "ts": 1795374601946,
+ "cpu": {
+  "total": 29.4,
+  "per_core": [
+   13.3,
+   28.0,
+   28.6
+  ],
+  "user": 20.9,
+  "system": 5.2,
+  "idle": 69.6,
+  "iowait": 0.9,
+  "nice": 3.3,
+  "steal": 0.0,
+  "freq_mhz": 2672,
+  "load": [
+   6.44,
+   6.12,
+   9.54
+  ],
+  "temp_c": 95.0,
+  "throttle": {
+   "core_events": 59196823,
+   "package_events": 21460390,
+   "core_per_s": 115.8,
+   "package_per_s": 43.4,
+   "throttling": true
+  }
+ },
+ "temps": [
+  {
+   "chip": "acpitz_0",
+   "label": "acpitz_0",
+   "current": 97.0,
+   "high": null,
+   "critical": null
+  },
+  {
+   "chip": "nvme",
+   "label": "Composite",
+   "current": 29.9,
+   "high": 69.85,
+   "critical": 79.85
+  },
+  {
+   "chip": "coretemp",
+   "label": "Package id 0",
+   "current": 95.0,
+   "high": 100.0,
+   "critical": 100.0
+  }
+ ],
+ "mem": {
+  "total": 16601337856,
+  "available": 1499934720,
+  "used": 15101403136,
+  "free": 160673792,
+  "cached": 6057431040,
+  "buffers": 152125440,
+  "shared": 4521291776,
+  "buff_cache": 6209556480,
+  "percent": 90.96,
+  "swap_total": 1022357504,
+  "swap_used": 1022136320,
+  "swap_free": 221184,
+  "swap_percent": 100.0
+ },
+ "pressure": {
+  "memory_some_avg10": 0.0,
+  "memory_full_avg10": 0.0,
+  "cpu_some_avg10": 3.53,
+  "cpu_full_avg10": 0.0,
+  "io_some_avg10": 0.0,
+  "io_full_avg10": 0.0
+ },
+ "net": {
+  "rx_bps": 12951.361277882937,
+  "tx_bps": 45752.276258545455,
+  "interfaces": [
+   {
+    "name": "lo",
+    "up": true,
+    "speed_mbps": null,
+    "mtu": 65536,
+    "rx_bps": 116628.25334206605,
+    "tx_bps": 116628.25334206605,
+    "rx_total": 3265330766,
+    "tx_total": 3265330766,
+    "errors": 0,
+    "drops": 0,
+    "kind": "loopback"
+   },
+   {
+    "name": "eth0",
+    "up": false,
+    "speed_mbps": null,
+    "mtu": 1500,
+    "rx_bps": 0.0,
+    "tx_bps": 0.0,
+    "rx_total": 0,
+    "tx_total": 0,
+    "errors": 0,
+    "drops": 0,
+    "kind": "physical"
+   },
+   {
+    "name": "wlan0",
+    "up": true,
+    "speed_mbps": null,
+    "mtu": 1500,
+    "rx_bps": 12951.361277882937,
+    "tx_bps": 45752.276258545455,
+    "rx_total": 1154817506723,
+    "tx_total": 40481842545,
+    "errors": 0,
+    "drops": 209,
+    "kind": "physical"
+   }
+  ]
+ },
+ "disk_io": {
+  "read_bps": 634897.7104549701,
+  "write_bps": 819222.8521999615,
+  "devices": [
+   {
+    "device": "nvme0n1",
+    "read_bps": 0.0,
+    "write_bps": 0.0,
+    "busy_pct": 0.0,
+    "read_total": 245760,
+    "write_total": 0
+   },
+   {
+    "device": "sda",
+    "read_bps": 634897.7104549701,
+    "write_bps": 819222.8521999615,
+    "busy_pct": 10.800301274120587,
+    "read_total": 487560223744,
+    "write_total": 4531400564736
+   },
+   {
+    "device": "loop0",
+    "read_bps": 0.0,
+    "write_bps": 0.0,
+    "busy_pct": 0.0,
+    "read_total": 94940160,
+    "write_total": 14666752
+   }
+  ]
+ },
+ "gpu": {
+  "devices": [
+   {
+    "name": "Intel CoffeeLake-H GT2 [UHD Graphics 630]",
+    "vendor": "intel",
+    "driver": "i915",
+    "slot": "0000:00:02.0",
+    "runtime_pm": "active",
+    "utilization": null,
+    "mem_util": null,
+    "vram_used": null,
+    "vram_total": null,
+    "vram_free": null,
+    "temp_c": null,
+    "power_w": null,
+    "power_limit_w": null,
+    "clock_mhz": 350,
+    "max_clock_mhz": 1150,
+    "mem_clock_mhz": null,
+    "pstate": null,
+    "fan_pct": null,
+    "status": "partial",
+    "note": "Intel integrated GPU: busy % needs perf/root (intel_gpu_top); shares system RAM, no dedicated VRAM.",
+    "source": "/sys/class/drm (i915)"
+   },
+   {
+    "name": "NVIDIA Example GPU",
+    "vendor": "nvidia",
+    "driver": null,
+    "slot": "0000:01:00.0",
+    "runtime_pm": "active",
+    "utilization": null,
+    "mem_util": null,
+    "vram_used": null,
+    "vram_total": null,
+    "vram_free": null,
+    "temp_c": null,
+    "power_w": null,
+    "power_limit_w": null,
+    "clock_mhz": null,
+    "max_clock_mhz": null,
+    "mem_clock_mhz": null,
+    "pstate": null,
+    "fan_pct": null,
+    "status": "unavailable",
+    "note": "NVIDIA driver not loaded (no kernel driver bound to this GPU), so nvidia-smi cannot report utilization, VRAM, temperature or power.",
+    "source": null
+   }
+  ],
+  "processes": []
+ },
+ "battery": {
+  "present": true,
+  "name": "BAT1",
+  "percent": 96,
+  "status": "Not charging",
+  "ac_online": true,
+  "power_w": 0.0,
+  "seconds_remaining": null,
+  "health_pct": 49.47,
+  "full_capacity": 2226000,
+  "design_capacity": 4500000,
+  "capacity_unit": "Ah",
+  "voltage_v": 12.7,
+  "cycle_count": null,
+  "cycle_count_note": "Firmware reports 0 (not supported)",
+  "technology": "Li-ion",
+  "manufacturer": "Example Corp.",
+  "model": "MS-16R4"
+ },
+ "uptime_s": 1399882
+}
